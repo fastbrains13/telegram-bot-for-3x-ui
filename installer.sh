@@ -890,6 +890,7 @@ const db = require('../database');
 const api = require('../api3xui');
 
 const GiB = 1024 * 1024 * 1024;
+const DONATION_URL = 'https://yoomoney.ru/to/410012224130822';
 
 function genSubId() {
   const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
@@ -961,16 +962,30 @@ async function cmdStart(ctx) {
       trafficLimit: total,
     });
 
+    const menu = mainKeyboard(ctx, cfg).reply_markup.inline_keyboard;
     await ctx.reply(
       `✅ Аккаунт создан.\n\n` +
       `📋 Email: ${email}\n` +
       `📊 Лимит: ${cfg.default_traffic_gb === 0 ? '♾ Без ограничений' : cfg.default_traffic_gb + ' ГБ — общий на все инбаунды'}\n` +
-      `⏸ Ожидание активации администратором`,
-      mainKeyboard(ctx, cfg)
+      `⏸ Ожидайте активации вашего аккаунта администратором.\n\n` +
+      `Если хотите ускорить активацию, вы можете пожертвовать проекту любую сумму:\n` +
+      `${DONATION_URL}\n\n` +
+      `После перехода по ссылке нажмите кнопку ниже.`,
+      Markup.inlineKeyboard([
+        [Markup.button.url('💳 Поддержать проект', DONATION_URL)],
+        [Markup.button.callback('✅ Я перешёл по ссылке', 'donation:thanks')],
+        ...menu,
+      ])
     );
   } catch (err) {
     await ctx.reply(`❌ Ошибка регистрации: ${err.message}`);
   }
+}
+
+/** Подтверждение перехода на страницу пожертвования. */
+async function onDonationThanks(ctx) {
+  await ctx.answerCbQuery();
+  return ctx.reply('🙏 Спасибо за поддержку проекта!');
 }
 
 /**
@@ -1237,6 +1252,7 @@ module.exports = {
   mainKeyboard,
   onQrButton,
   onRecoverButton,
+  onDonationThanks,
   recoverSubscription,
   onMenuCallback,
 };
@@ -2153,6 +2169,7 @@ async function main() {
   // Inline-кнопки
   bot.action(/^sub:qr$/, userHandlers.onQrButton);
   bot.action(/^sub:recover$/, userHandlers.onRecoverButton);
+  bot.action(/^donation:thanks$/, userHandlers.onDonationThanks);
   bot.action(/^menu:.+$/, userHandlers.onMenuCallback);
   bot.action(/^adm:.+$/, adminHandlers.onAdminCallback);
 

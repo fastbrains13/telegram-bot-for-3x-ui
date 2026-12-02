@@ -42,6 +42,7 @@ async function main() {
   // Inline-кнопки
   bot.action(/^sub:qr$/, userHandlers.onQrButton);
   bot.action(/^sub:recover$/, userHandlers.onRecoverButton);
+  bot.action(/^donation:thanks$/, userHandlers.onDonationThanks);
   bot.action(/^menu:.+$/, userHandlers.onMenuCallback);
   bot.action(/^adm:.+$/, adminHandlers.onAdminCallback);
 
